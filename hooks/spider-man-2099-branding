@@ -1,0 +1,41 @@
+#!/bin/bash
+# Apply Spider-Man 2099 fastfetch branding while the theme is active, and
+# restore the previous about.txt when switching to another theme.
+
+set -euo pipefail
+
+THEME="${1:-}"
+THEME_KEY=$(printf '%s' "$THEME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+BRAND="$HOME/.config/omarchy/branding"
+THEME_DIR="$HOME/.config/omarchy/themes/spider-man-2099"
+BACKUP="$BRAND/about.txt.pre-spider-man-2099"
+
+apply_branding() {
+  mkdir -p "$BRAND"
+
+  if [[ ! -f $THEME_DIR/about.txt ]]; then
+    echo "Spider-Man 2099 about.txt not found in $THEME_DIR" >&2
+    return 0
+  fi
+
+  if [[ ! -e $BACKUP && ! -L $BACKUP ]]; then
+    if [[ -e $BRAND/about.txt || -L $BRAND/about.txt ]]; then
+      mv "$BRAND/about.txt" "$BACKUP"
+    fi
+  fi
+
+  cp "$THEME_DIR/about.txt" "$BRAND/about.txt"
+}
+
+restore_previous() {
+  if [[ -e $BACKUP || -L $BACKUP ]]; then
+    rm -f "$BRAND/about.txt"
+    mv "$BACKUP" "$BRAND/about.txt"
+  fi
+}
+
+if [[ $THEME_KEY == "spider-man-2099" ]]; then
+  apply_branding
+elif [[ -e $BACKUP || -L $BACKUP ]]; then
+  restore_previous
+fi
